@@ -1,0 +1,25 @@
+name: "Verify Source Branch Naming"
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  verify-branch-regex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Branch Name
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: |
+          # Define your allowed regex pattern (e.g., feature/*, bugfix/*, hotfix/*, chore/*)
+          REGEX="^(hotfix)\/[a-zA-Z0-9._-]+$"
+          
+          echo "Verifying source branch: $SOURCE_BRANCH"
+          
+          if [[ $SOURCE_BRANCH =~ $REGEX ]]; then
+            echo "❌ Hotfix detected!"
+            exit 1
+          fi
+          
+          echo "✅ Not a Hotfix."
